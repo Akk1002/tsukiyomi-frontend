@@ -47,7 +47,7 @@ export default function AdminPage() {
 
     return (
         <main className="bg-white text-gray-900">
-            <Navbar/>
+            <Navbar />
             <section className="max-w-6xl mx-auto px-6 pt-32 pb-16">
                 <p className="text-sm text-[#460003] font-semibold mb-2">
                     ADMIN PANEL

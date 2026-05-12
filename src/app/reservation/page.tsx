@@ -204,7 +204,7 @@ export default function ReservationPage() {
                 <button
                   type="button"
                   onClick={() =>
-                    updateForm({ ...form, guests: Math.max(1, form.guests - 1) })
+                    updateForm({ ...form, guests: Math.max(1, form.guests + 1) })
                   }
                   className="h-9 w-9 rounded-full border border-gray-300 text-xl hover:border-[#460003] hover:text-[#460003]"
                 >
@@ -301,7 +301,7 @@ export default function ReservationPage() {
               rows={4}
               placeholder="Например: стол у окна, без васаби, детский стул..."
               value={form.comment}
-              onChange={(e) => setForm({ ...form, comment: e.target.value })}
+              onChange={(e) => updateForm({ ...form, comment: e.target.value })}
               className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
             />
           </div>

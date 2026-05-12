@@ -26,7 +26,6 @@ const getPriceNumber = (price: number | string) => {
 export default function PreorderPage() {
     const router = useRouter();
     const [items, setItems] = useState<PreorderItem[]>([]);
-
     const [toast, setToast] = useState("");
 
 
@@ -149,7 +148,7 @@ export default function PreorderPage() {
                                                     {getPriceNumber(item.price).toLocaleString("ru-RU")}{" "}
                                                     сум
                                                 </p>
-                                        
+
                                                 <button
                                                     type="button"
                                                     onClick={() => addItem(item)}
