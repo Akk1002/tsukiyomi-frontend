@@ -28,49 +28,90 @@ type PreorderItem = {
 };
 
 export default function ReservationPage() {
- const [preorder, setPreorder] = useState<PreorderItem[]>([]);
-
-useEffect(() => {
-  const timer = setTimeout(() => {
-    const saved = localStorage.getItem("preorder");
-
-    if (saved) {
-      const parsed = JSON.parse(saved);
-
-      const fixed = parsed.map((item: PreorderItem) => ({
-        ...item,
-        price:
-          typeof item.price === "number"
-            ? item.price
-            : Number(String(item.price).replace(".", "")),
-      }));
-
-      setPreorder(fixed);
-    }
-  }, 0);
-
-  return () => clearTimeout(timer);
-}, []);
-
-  const [form, setForm] = useState({
+  const emptyForm = {
     fullName: "",
     phone: "",
     date: "",
     time: "",
     guests: 2,
     comment: "",
-  });
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-
-    console.log("Бронирование:", form);
-    alert("Заявка на бронирование отправлена!");
   };
 
+  const [preorder, setPreorder] = useState<PreorderItem[]>([]);
+  const [form, setForm] = useState(emptyForm);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      const savedPreorder = localStorage.getItem("preorder");
+      const savedForm = localStorage.getItem("reservationForm");
+
+      if (savedPreorder) {
+        const parsed = JSON.parse(savedPreorder);
+
+        const fixed = parsed.map((item: PreorderItem) => ({
+          ...item,
+          price:
+            typeof item.price === "number"
+              ? item.price
+              : Number(String(item.price).replace(".", "")),
+        }));
+
+        setPreorder(fixed);
+      }
+
+      if (savedForm) {
+        setForm(JSON.parse(savedForm));
+      }
+    }, 0);
+
+    return () => clearTimeout(timer);
+  }, []);
+
+  const updateForm = (newForm: typeof emptyForm) => {
+    setForm(newForm);
+    localStorage.setItem("reservationForm", JSON.stringify(newForm));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!form.time) {
+      alert("Выберите время бронирования");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      await fetch("http://localhost:4000/reservations", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          ...form,
+          preorder,
+          createdAt: new Date().toISOString(),
+        }),
+      });
+
+      localStorage.removeItem("preorder");
+      localStorage.removeItem("reservationForm");
+
+      setPreorder([]);
+      setForm(emptyForm);
+
+      alert("Бронирование отправлено ✅");
+    } catch {
+      alert("Ошибка отправки бронирования");
+    } finally {
+      setLoading(false);
+    }
+  };
   return (
     <main className="bg-[#f8f8f8] text-gray-900">
-      <Navbar/>
+      <Navbar />
       <section className="max-w-6xl mx-auto px-6 pt-32 pb-16">
         <div className="mb-10">
           <p className="text-sm text-[#460003] font-semibold mb-2">
@@ -103,7 +144,7 @@ useEffect(() => {
                 placeholder="Иванов Иван Иванович"
                 value={form.fullName}
                 onChange={(e) =>
-                  setForm({ ...form, fullName: e.target.value })
+                  updateForm({ ...form, fullName: e.target.value })
                 }
                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
               />
@@ -119,7 +160,7 @@ useEffect(() => {
                 placeholder="+998 90 000 00 00"
                 value={form.phone}
                 onChange={(e) =>
-                  setForm({ ...form, phone: e.target.value })
+                  updateForm({ ...form, phone: e.target.value })
                 }
                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
               />
@@ -134,7 +175,7 @@ useEffect(() => {
                 type="date"
                 value={form.date}
                 onChange={(e) =>
-                  setForm({ ...form, date: e.target.value })
+                  updateForm({ ...form, date: e.target.value })
                 }
                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
               />
@@ -149,10 +190,7 @@ useEffect(() => {
                 <button
                   type="button"
                   onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      guests: Math.max(1, prev.guests - 1),
-                    }))
+                    updateForm({ ...form, guests: Math.max(1, form.guests - 1) })
                   }
                   className="h-9 w-9 rounded-full border border-gray-300 text-xl hover:border-[#460003] hover:text-[#460003]"
                 >
@@ -166,10 +204,7 @@ useEffect(() => {
                 <button
                   type="button"
                   onClick={() =>
-                    setForm((prev) => ({
-                      ...prev,
-                      guests: prev.guests + 1,
-                    }))
+                    updateForm({ ...form, guests: Math.max(1, form.guests - 1) })
                   }
                   className="h-9 w-9 rounded-full border border-gray-300 text-xl hover:border-[#460003] hover:text-[#460003]"
                 >
@@ -194,7 +229,7 @@ useEffect(() => {
                   <button
                     key={slot}
                     type="button"
-                    onClick={() => setForm({ ...form, time: slot })}
+                    onClick={() => updateForm({ ...form, time: slot })}
                     className={
                       isActive
                         ? "rounded-xl bg-[#460003] px-4 py-3 text-sm font-semibold text-white"
@@ -215,68 +250,68 @@ useEffect(() => {
           </div>
 
           <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
-  <div className="flex items-center justify-between gap-4">
-    <div>
-      <h3 className="font-bold text-lg">Предзаказ на стол</h3>
-      <p className="text-sm text-gray-500">
-        Выберите блюда заранее, чтобы мы подготовили их к вашему приходу.
-      </p>
-    </div>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <h3 className="font-bold text-lg">Предзаказ на стол</h3>
+                <p className="text-sm text-gray-500">
+                  Выберите блюда заранее, чтобы мы подготовили их к вашему приходу.
+                </p>
+              </div>
 
-    <Link
-      href="/preorder"
-      className="rounded-xl bg-[#460003] px-5 py-3 text-white hover:opacity-90"
-    >
-      Сделать предзаказ
-    </Link>
-  </div>
+              <Link
+                href="/preorder"
+                className="rounded-xl bg-[#460003] px-5 py-3 text-white hover:opacity-90"
+              >
+                Сделать предзаказ
+              </Link>
+            </div>
 
-  {preorder.length > 0 && (
-    <div className="mt-5 space-y-3">
-      {preorder.map((item) => (
-        <div
-          key={item.id}
-          className="flex justify-between border-b border-gray-100 pb-2 text-sm"
-        >
-          <span>
-            {item.name} x {item.quantity}
-          </span>
-          <span className="font-semibold text-[#460003]">
-            {(item.price * item.quantity).toLocaleString("ru-RU")} сум
-          </span>
-        </div>
-      ))}
+            {preorder.length > 0 && (
+              <div className="mt-5 space-y-3">
+                {preorder.map((item) => (
+                  <div
+                    key={item.id}
+                    className="flex justify-between border-b border-gray-100 pb-2 text-sm"
+                  >
+                    <span>
+                      {item.name} x {item.quantity}
+                    </span>
+                    <span className="font-semibold text-[#460003]">
+                      {(item.price * item.quantity).toLocaleString("ru-RU")} сум
+                    </span>
+                  </div>
+                ))}
 
-      <p className="pt-2 font-bold text-[#460003]">
-        Итого:{" "}
-        {preorder
-          .reduce((sum, item) => sum + item.price * item.quantity, 0)
-          .toLocaleString("ru-RU")}{" "}
-        сум
-      </p>
-    </div>
-  )}
-</div>
-<div className="mt-6">
-  <label className="mb-2 block text-sm font-semibold">
-    Комментарий к бронированию
-  </label>
+                <p className="pt-2 font-bold text-[#460003]">
+                  Итого:{" "}
+                  {preorder
+                    .reduce((sum, item) => sum + item.price * item.quantity, 0)
+                    .toLocaleString("ru-RU")}{" "}
+                  сум
+                </p>
+              </div>
+            )}
+          </div>
+          <div className="mt-6">
+            <label className="mb-2 block text-sm font-semibold">
+              Комментарий к бронированию
+            </label>
 
-  <textarea
-    rows={4}
-    placeholder="Например: стол у окна, без васаби, детский стул..."
-    value={form.comment}
-    onChange={(e) => setForm({ ...form, comment: e.target.value })}
-    className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
-  />
-</div>
+            <textarea
+              rows={4}
+              placeholder="Например: стол у окна, без васаби, детский стул..."
+              value={form.comment}
+              onChange={(e) => setForm({ ...form, comment: e.target.value })}
+              className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
+            />
+          </div>
 
           <button
             type="submit"
-            disabled={!form.time}
+            disabled={!form.time || loading}
             className="mt-6 rounded-xl bg-[#460003] px-8 py-3 text-white shadow transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            Забронировать стол
+            {loading ? "Отправка..." : "Забронировать стол"}
           </button>
         </form>
       </section>

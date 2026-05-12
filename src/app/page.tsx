@@ -1,6 +1,8 @@
 import Navbar from "@/components/Header";
 import Image from "next/image";
 import { popularItems } from "@/data/menu";
+import Footer from './../components/Footer';
+import Link from "next/link";
 
 export default function Home() {
   return (
@@ -75,6 +77,14 @@ export default function Home() {
             </div>
           ))}
         </div>
+        <div className="mt-10 flex justify-center">
+          <Link
+            href="/menu"
+            className="rounded-xl bg-[#460003] px-8 py-3 text-white font-semibold transition hover:opacity-90"
+          >
+            Смотреть всё меню
+          </Link>
+        </div>
       </section>
       <section className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
 
@@ -148,105 +158,7 @@ export default function Home() {
         </div>
 
       </section>
-      <section className="bg-white text-gray-900 px-6 py-20">
-        <div className="max-w-6xl mx-auto grid md:grid-cols-2 gap-14 items-start">
-
-          {/* LEFT */}
-          <div>
-            <p className="text-xs tracking-[0.35em] text-[#460003]/60 mb-3">
-              CONTACTS
-            </p>
-
-            <h2 className="text-4xl md:text-5xl font-serif mb-5">
-              Напишите нам
-            </h2>
-
-            <p className="text-gray-500 max-w-md mb-8">
-              Забронировать стол, задать вопрос по меню или оформить предзаказ —
-              свяжитесь с нами удобным способом.
-            </p>
-
-            <div className="space-y-5 text-sm">
-              <div>
-                <p className="text-xs tracking-[0.25em] text-gray-400 mb-1">
-                  Номер телефона
-                </p>
-                <p className="font-medium">+998 (00) 000-00-00</p>
-              </div>
-
-              <div>
-                <p className="text-xs tracking-[0.25em] text-gray-400 mb-1">
-                  Телеграм
-                </p>
-                <p className="text-[#460003]">@tsukiyomi</p>
-              </div>
-
-              <div>
-                <p className="text-xs tracking-[0.25em] text-gray-400 mb-1">
-                  INSTAGRAM
-                </p>
-                <p className="text-[#460003]">@tsukiyomi</p>
-              </div>
-
-              <div>
-                <p className="text-xs tracking-[0.25em] text-gray-400 mb-1">
-                  Адресс
-                </p>
-                <p>г. Ургенч</p>
-                <p className="text-gray-500">Вход со стороны главной улицы</p>
-              </div>
-            </div>
-
-            {/* FORM */}
-            {/* <form className="mt-8 max-w-md">
-        <div className="grid grid-cols-2 gap-3 mb-3">
-          <input
-            placeholder="Ваше имя"
-            className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#460003]"
-          />
-
-          <input
-            placeholder="Телефон"
-            className="bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-[#460003]"
-          />
-        </div>
-
-        <textarea
-          placeholder="Ваше сообщение"
-          rows={4}
-          className="w-full bg-white border border-gray-200 rounded-xl px-4 py-3 text-sm outline-none resize-none focus:border-[#460003]"
-        />
-
-        <button
-          type="button"
-          className="mt-4 bg-[#460003] text-white px-8 py-3 rounded-full text-xs tracking-[0.25em] hover:opacity-90 transition"
-        >
-          ОТПРАВИТЬ
-        </button>
-      </form> */}
-          </div>
-
-          {/* RIGHT MAP */}
-          <div>
-            <div className="rounded-2xl overflow-hidden border border-gray-200 shadow-md">
-              <iframe
-                src="https://yandex.ru/map-widget/v1/?ll=69.240562%2C41.311081&z=15"
-                width="100%"
-                height="320"
-                frameBorder="0"
-                allowFullScreen
-                className="w-full"
-              />
-            </div>
-
-            <p className="text-gray-400 text-xs mt-5 max-w-lg">
-              При заезде на машине вы можете припарковаться на соседней улице.
-              Для частных мероприятий напишите нам заранее.
-            </p>
-          </div>
-
-        </div>
-      </section>
+      <Footer />
     </main>
   );
 }

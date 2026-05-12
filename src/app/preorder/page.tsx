@@ -149,7 +149,7 @@ export default function PreorderPage() {
                                                     {getPriceNumber(item.price).toLocaleString("ru-RU")}{" "}
                                                     сум
                                                 </p>
-
+                                        
                                                 <button
                                                     type="button"
                                                     onClick={() => addItem(item)}
