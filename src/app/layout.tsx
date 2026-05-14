@@ -1,12 +1,15 @@
 import "./globals.css";
-import Navbar from './../components/Header';
+import type { ReactNode } from "react";
 
-export default function RootLayout({ children }: any) {
+export default function RootLayout({
+  children,
+}: {
+  children: ReactNode;
+}) {
   return (
     <html lang="ru">
       <body>
-        <Navbar />
-        <main >{children}</main>
+        {children}
       </body>
     </html>
   );

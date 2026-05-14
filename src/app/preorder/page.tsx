@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { menuSections } from "@/data/menu";
-import Navbar from "@/components/Header";
+import Header from "@/components/Header";
 
 type MenuItem = {
     id: number;
@@ -111,7 +111,7 @@ export default function PreorderPage() {
     return (
         <main className="bg-[#f8f8f8] text-gray-900">
 
-            <Navbar />
+            <Header />
 
             <section className="max-w-6xl mx-auto px-6 pt-32 pb-16">
                 <p className="text-sm text-[#460003] font-semibold mb-2">

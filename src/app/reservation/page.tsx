@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import Navbar from "@/components/Header";
+import Header from "@/components/Header";
 
 const timeSlots = [
   "10:00", "10:30",
@@ -72,6 +72,32 @@ export default function ReservationPage() {
     setForm(newForm);
     localStorage.setItem("reservationForm", JSON.stringify(newForm));
   };
+  const handlePhoneChange = (value: string) => {
+    let digits = value.replace(/\D/g, "");
+
+    if (!digits.startsWith("998")) {
+      digits = "998" + digits;
+    }
+
+    digits = digits.slice(0, 12);
+
+    let formatted = "+998";
+
+    if (digits.length > 3) {
+      formatted += " " + digits.slice(3, 5);
+    }
+    if (digits.length > 5) {
+      formatted += " " + digits.slice(5, 8);
+    }
+    if (digits.length > 8) {
+      formatted += " " + digits.slice(8, 10);
+    }
+    if (digits.length > 10) {
+      formatted += " " + digits.slice(10, 12);
+    }
+
+    updateForm({ ...form, phone: formatted });
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -80,7 +106,12 @@ export default function ReservationPage() {
       alert("Выберите время бронирования");
       return;
     }
+    const isValidPhone = form.phone.replace(/\D/g, "").length === 12;
 
+    if (!isValidPhone) {
+      alert("Введите корректный номер телефона");
+      return;
+    }
     setLoading(true);
 
     try {
@@ -111,7 +142,7 @@ export default function ReservationPage() {
   };
   return (
     <main className="bg-[#f8f8f8] text-gray-900">
-      <Navbar />
+      <Header />
       <section className="max-w-6xl mx-auto px-6 pt-32 pb-16">
         <div className="mb-10">
           <p className="text-sm text-[#460003] font-semibold mb-2">
@@ -136,12 +167,12 @@ export default function ReservationPage() {
           <div className="grid gap-5 md:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-semibold">
-                Ф.И.О
+                Имя
               </label>
               <input
                 required
                 type="text"
-                placeholder="Иванов Иван Иванович"
+                placeholder="Максим"
                 value={form.fullName}
                 onChange={(e) =>
                   updateForm({ ...form, fullName: e.target.value })
@@ -155,13 +186,10 @@ export default function ReservationPage() {
                 Номер телефона
               </label>
               <input
-                required
                 type="tel"
-                placeholder="+998 90 000 00 00"
                 value={form.phone}
-                onChange={(e) =>
-                  updateForm({ ...form, phone: e.target.value })
-                }
+                onChange={(e) => handlePhoneChange(e.target.value)}
+                placeholder="+998 90 000 00 00"
                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
               />
             </div>

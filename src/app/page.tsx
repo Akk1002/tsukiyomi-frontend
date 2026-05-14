@@ -1,13 +1,38 @@
-import Navbar from "@/components/Header";
+"use client";
+import Header from "@/components/Header";
 import Image from "next/image";
 import { popularItems } from "@/data/menu";
 import Footer from './../components/Footer';
 import Link from "next/link";
+import { useState } from "react";
+import { useCartStore } from "@/store/cartStore";
 
 export default function Home() {
+  const addItem = useCartStore((state) => state.addItem);
+  const [toast, setToast] = useState("");
+
+  const handleAddToCart = (item: {
+    id: number;
+    name: string;
+    price: number;
+    image: string;
+  }) => {
+    addItem({
+      id: item.id,
+      name: item.name,
+      price: item.price,
+      image: item.image,
+    });
+
+    setToast(`${item.name} добавлен в корзину`);
+
+    setTimeout(() => {
+      setToast("");
+    }, 2000);
+  };
   return (
     <main className="bg-[#f8f8f8] text-gray-900">
-      <Navbar></Navbar>
+      <Header />
       {/* HERO */}
       <section className="max-w-6xl mx-auto px-6 pt-32 pb-16 grid md:grid-cols-2 gap-10 items-center">
         {/* LEFT */}
@@ -25,9 +50,12 @@ export default function Home() {
             Добавь немного вкуса в свой день и попробуй лучшие роллы прямо сейчас
           </p>
 
-          <button className="mt-6 bg-[#460003] text-white px-6 py-3 rounded-lg shadow hover:bg-red-600 transition">
+          <Link
+            href="/menu"
+            className="mt-6 inline-block rounded-lg bg-[#460003] px-6 py-3 text-white shadow hover:opacity-90 transition"
+          >
             Заказать сейчас
-          </button>
+          </Link>
         </div>
 
         {/* RIGHT IMAGE */}
@@ -57,26 +85,33 @@ export default function Home() {
               key={item.id}
               className="bg-white p-4 rounded-xl shadow transition hover:shadow-md"
             >
-              <img src={item.image} className="rounded-lg" />
+              <img
+                src={item.image}
+                alt={item.name}
+                className="rounded-lg h-[230px] w-full object-contain"
+              />
 
               <h3 className="mt-3 font-semibold">{item.name}</h3>
 
-              <p className="text-gray-500 text-sm">
-                {item.desc}
-              </p>
+              <p className="text-gray-500 text-sm">{item.desc}</p>
 
               <div className="flex justify-between items-center mt-3">
                 <span className="font-bold text-[#460003]">
                   {item.price.toLocaleString("ru-RU")} сум
                 </span>
 
-                <button className="bg-[#460003] text-white px-3 py-1 rounded hover:opacity-90">
+                <button
+                  type="button"
+                  onClick={() => handleAddToCart(item)}
+                  className="bg-[#460003] text-white px-3 py-1 rounded hover:opacity-90"
+                >
                   Заказать
                 </button>
               </div>
             </div>
           ))}
         </div>
+
         <div className="mt-10 flex justify-center">
           <Link
             href="/menu"
@@ -85,6 +120,15 @@ export default function Home() {
             Смотреть всё меню
           </Link>
         </div>
+
+        {toast && (
+          <div className="fixed bottom-6 right-6 z-50">
+            <div className="flex items-center gap-3 rounded-xl bg-[#460003] px-5 py-3 text-white shadow-lg animate-toast">
+              <span>✔</span>
+              <span className="text-sm">{toast}</span>
+            </div>
+          </div>
+        )}
       </section>
       <section className="max-w-6xl mx-auto px-6 py-20 grid md:grid-cols-2 gap-12 items-center">
 
