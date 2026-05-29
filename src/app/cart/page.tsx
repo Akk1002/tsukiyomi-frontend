@@ -2,9 +2,11 @@
 
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
-import Header from "@/components/Header";
+import { useLanguage } from "@/hooks/useLanguage";
+import Image from "next/image";
 
 export default function CartPage() {
+  const { t } = useLanguage();
   const { items, addItem, decreaseItem, removeItem } = useCartStore();
 
   const total = items.reduce(
@@ -14,26 +16,25 @@ export default function CartPage() {
 
   return (
     <main className="bg-[#f8f8f8] min-h-screen text-gray-900">
-      <Header/>
       <section className="max-w-6xl mx-auto px-6 pt-32 pb-16">
         <p className="text-sm text-[#460003] font-semibold mb-2">
-          КОРЗИНА
+          {t.cartLabel}
         </p>
 
         <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-          Ваш заказ <br />
-          <span className="text-[#460003]">на доставку</span>
+          {t.cartTitle} <br />
+          <span className="text-[#460003]">{t.cartTitleAccent}</span>
         </h1>
 
         {items.length === 0 ? (
           <div className="mt-10">
-            <p className="text-gray-500">Корзина пока пустая.</p>
+            <p className="text-gray-500">{t.emptyCart}</p>
 
             <Link
               href="/menu"
               className="mt-6 inline-block rounded-xl bg-[#460003] px-6 py-3 text-white"
             >
-              Перейти в меню
+              {t.goToMenu}
             </Link>
           </div>
         ) : (
@@ -44,9 +45,11 @@ export default function CartPage() {
                   key={item.id}
                   className="flex gap-4 rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
                 >
-                  <img
+                  <Image
                     src={item.image}
                     alt={item.name}
+                    width={24}
+                    height={24}
                     className="h-24 w-24 rounded-xl object-cover"
                   />
 
@@ -55,7 +58,7 @@ export default function CartPage() {
                       <h3 className="font-bold">{item.name}</h3>
 
                       <p className="mt-1 font-semibold text-[#460003]">
-                        {item.price.toLocaleString("ru-RU")} сум
+                        {item.price.toLocaleString("ru-RU")} {t.currency}
                       </p>
                     </div>
 
@@ -89,7 +92,7 @@ export default function CartPage() {
                         onClick={() => removeItem(item.id)}
                         className="text-sm text-red-500"
                       >
-                        Удалить
+                        {t.remove}
                       </button>
                     </div>
                   </div>
@@ -98,17 +101,17 @@ export default function CartPage() {
             </div>
 
             <aside className="h-fit rounded-3xl border border-gray-200 bg-[#faf7f7] p-5">
-              <h2 className="text-xl font-bold">Итого</h2>
+              <h2 className="text-xl font-bold">{t.totalLabel}</h2>
 
               <p className="mt-4 text-2xl font-bold text-[#460003]">
-                {total.toLocaleString("ru-RU")} сум
+                {total.toLocaleString("ru-RU")} {t.currency}
               </p>
 
               <Link
                 href="/checkout"
                 className="mt-6 block w-full rounded-xl bg-[#460003] px-5 py-3 text-center text-white hover:opacity-90"
               >
-                Оформить доставку
+                {t.checkoutOrder}
               </Link>
             </aside>
           </div>

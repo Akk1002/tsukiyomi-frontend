@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
-
+import { useLanguage } from "@/hooks/useLanguage";
 const timeSlots = [
   "10:00", "10:30",
   "11:00", "11:30",
@@ -28,6 +28,7 @@ type PreorderItem = {
 };
 
 export default function ReservationPage() {
+  const { t } = useLanguage();
   const emptyForm = {
     fullName: "",
     phone: "",
@@ -67,7 +68,7 @@ export default function ReservationPage() {
 
     return () => clearTimeout(timer);
   }, []);
-
+  
   const updateForm = (newForm: typeof emptyForm) => {
     setForm(newForm);
     localStorage.setItem("reservationForm", JSON.stringify(newForm));
@@ -146,17 +147,16 @@ export default function ReservationPage() {
       <section className="max-w-6xl mx-auto px-6 pt-32 pb-16">
         <div className="mb-10">
           <p className="text-sm text-[#460003] font-semibold mb-2">
-            БРОНИРОВАНИЕ СТОЛА
+            {t.reservationLabel}
           </p>
 
           <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-            Забронируйте столик <br />
-            <span className="text-[#460003]">и оформите предзаказ</span>
+            {t.reservationTitleStart} <br />
+            <span className="text-[#460003]">{t.reservationTitleAccent}</span>
           </h1>
 
           <p className="text-gray-500 mt-4 max-w-md">
-            Укажите данные, дату, время визита и блюда, которые нужно
-            подготовить заранее.
+            {t.reservationDesc}
           </p>
         </div>
 
@@ -167,12 +167,12 @@ export default function ReservationPage() {
           <div className="grid gap-5 md:grid-cols-2">
             <div>
               <label className="mb-2 block text-sm font-semibold">
-                Имя
+                {t.nameLabel}
               </label>
               <input
                 required
                 type="text"
-                placeholder="Максим"
+                placeholder={t.namePlaceholder}
                 value={form.fullName}
                 onChange={(e) =>
                   updateForm({ ...form, fullName: e.target.value })
@@ -183,20 +183,20 @@ export default function ReservationPage() {
 
             <div>
               <label className="mb-2 block text-sm font-semibold">
-                Номер телефона
+                {t.phoneNumberLabel}
               </label>
               <input
                 type="tel"
                 value={form.phone}
                 onChange={(e) => handlePhoneChange(e.target.value)}
-                placeholder="+998 90 000 00 00"
+                placeholder={t.phonePlaceholder}
                 className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
               />
             </div>
 
             <div>
               <label className="mb-2 block text-sm font-semibold">
-                Дата
+                {t.dateLabel}
               </label>
               <input
                 required
@@ -211,7 +211,7 @@ export default function ReservationPage() {
 
             <div>
               <label className="mb-2 block text-sm font-semibold">
-                Количество гостей
+                {t.guestsLabel}
               </label>
 
               <div className="flex items-center gap-4 rounded-xl border border-gray-200 bg-white px-4 py-2">
@@ -239,14 +239,14 @@ export default function ReservationPage() {
                   +
                 </button>
 
-                <span className="text-sm text-gray-500">человек</span>
+                <span className="text-sm text-gray-500">{t.personText}</span>
               </div>
             </div>
           </div>
 
           <div className="mt-6">
             <label className="mb-3 block text-sm font-semibold">
-              Выберите время
+              {t.chooseTime}
             </label>
 
             <div className="grid grid-cols-3 gap-3 sm:grid-cols-4 md:grid-cols-6">
@@ -272,7 +272,7 @@ export default function ReservationPage() {
 
             {!form.time && (
               <p className="mt-2 text-xs text-gray-400">
-                Выберите удобное время для бронирования.
+                {t.timeHelpText}
               </p>
             )}
           </div>
@@ -280,9 +280,9 @@ export default function ReservationPage() {
           <div className="mt-6 rounded-2xl border border-gray-200 bg-white p-5">
             <div className="flex items-center justify-between gap-4">
               <div>
-                <h3 className="font-bold text-lg">Предзаказ на стол</h3>
+                <h3 className="font-bold text-lg">{t.preorderBlockTitle}</h3>
                 <p className="text-sm text-gray-500">
-                  Выберите блюда заранее, чтобы мы подготовили их к вашему приходу.
+                  {t.preorderBlockDesc}
                 </p>
               </div>
 
@@ -290,7 +290,7 @@ export default function ReservationPage() {
                 href="/preorder"
                 className="rounded-xl bg-[#460003] px-5 py-3 text-white hover:opacity-90"
               >
-                Сделать предзаказ
+                {t.makePreorder}
               </Link>
             </div>
 
@@ -305,7 +305,7 @@ export default function ReservationPage() {
                       {item.name} x {item.quantity}
                     </span>
                     <span className="font-semibold text-[#460003]">
-                      {(item.price * item.quantity).toLocaleString("ru-RU")} сум
+                      {(item.price * item.quantity).toLocaleString("ru-RU")} {t.currency}
                     </span>
                   </div>
                 ))}
@@ -315,19 +315,19 @@ export default function ReservationPage() {
                   {preorder
                     .reduce((sum, item) => sum + item.price * item.quantity, 0)
                     .toLocaleString("ru-RU")}{" "}
-                  сум
+                  {t.currency}
                 </p>
               </div>
             )}
           </div>
           <div className="mt-6">
             <label className="mb-2 block text-sm font-semibold">
-              Комментарий к бронированию
+              {t.reservationCommentLabel}
             </label>
 
             <textarea
               rows={4}
-              placeholder="Например: стол у окна, без васаби, детский стул..."
+              placeholder={t.reservationCommentPlaceholder}
               value={form.comment}
               onChange={(e) => updateForm({ ...form, comment: e.target.value })}
               className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
@@ -339,7 +339,7 @@ export default function ReservationPage() {
             disabled={!form.time || loading}
             className="mt-6 rounded-xl bg-[#460003] px-8 py-3 text-white shadow transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {loading ? "Отправка..." : "Забронировать стол"}
+            {loading ? t.sending : t.submitReservation}
           </button>
         </form>
       </section>

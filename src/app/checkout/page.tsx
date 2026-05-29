@@ -1,11 +1,13 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
 import  Header from '@/components/Header';
+import {  useState } from "react";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function CheckoutPage() {
+    const {  t } = useLanguage();
     const { items, clearCart } = useCartStore();
 
     const [loading, setLoading] = useState(false);
@@ -98,17 +100,17 @@ export default function CheckoutPage() {
             <Header/>
             <section className="mx-auto max-w-6xl px-6 pt-32 pb-16">
                 <p className="mb-2 text-sm font-semibold text-[#460003]">
-                    ОФОРМЛЕНИЕ ЗАКАЗА
+                    {t.checkoutLabel}
                 </p>
 
                 <h1 className="text-4xl font-bold leading-tight md:text-5xl">
-                    Доставка <br />
-                    <span className="text-[#460003]">вашего заказа</span>
+                    {t.checkoutTitle} <br />
+                    <span className="text-[#460003]">{t.checkoutTitleAccent}</span>
                 </h1>
 
                 {items.length === 0 ? (
                     <div className="mt-10 rounded-3xl border border-gray-200 bg-[#faf7f7] p-8">
-                        <p className="text-gray-500">Корзина пустая.</p>
+                        <p className="text-gray-500">{t.emptyCart}</p>
 
                         <Link
                             href="/menu"
@@ -123,12 +125,12 @@ export default function CheckoutPage() {
                         className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px]"
                     >
                         <div className="rounded-3xl border border-gray-200 bg-[#faf7f7] p-6 md:p-8">
-                            <h2 className="mb-6 text-2xl font-bold">Данные клиента</h2>
+                            <h2 className="mb-6 text-2xl font-bold">{t.customerData}</h2>
 
                             <div className="grid gap-5 md:grid-cols-2">
                                 <div>
                                     <label className="mb-2 block text-sm font-semibold">
-                                        Имя
+                                        {t.nameLabel}
                                     </label>
 
                                     <input
@@ -138,14 +140,14 @@ export default function CheckoutPage() {
                                         onChange={(e) =>
                                             setForm({ ...form, fullName: e.target.value })
                                         }
-                                        placeholder="Максим"
+                                        placeholder={t.namePlaceholder}
                                         className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
                                     />
                                 </div>
 
                                 <div>
                                     <label className="mb-2 block text-sm font-semibold">
-                                        Номер телефона
+                                        {t.phoneLabel}
                                     </label>
 
                                     <input
@@ -166,7 +168,7 @@ export default function CheckoutPage() {
 
                             <div className="mt-5">
                                 <label className="mb-2 block text-sm font-semibold">
-                                    Адрес доставки
+                                    {t.addressLabel}
                                 </label>
 
                                 <input
@@ -176,14 +178,14 @@ export default function CheckoutPage() {
                                     onChange={(e) =>
                                         setForm({ ...form, address: e.target.value })
                                     }
-                                    placeholder="Город, улица, дом, квартира"
+                                    placeholder={t.addressPlaceholder}
                                     className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
                                 />
                             </div>
 
                             <div className="mt-5">
                                 <label className="mb-2 block text-sm font-semibold">
-                                    Комментарий к заказу
+                                    {t.commentLabel}
                                 </label>
 
                                 <textarea
@@ -192,14 +194,14 @@ export default function CheckoutPage() {
                                     onChange={(e) =>
                                         setForm({ ...form, comment: e.target.value })
                                     }
-                                    placeholder="Например: без васаби, позвонить заранее..."
+                                    placeholder={t.commentPlaceholder}
                                     className="w-full resize-none rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
                                 />
                             </div>
                         </div>
 
                         <aside className="h-fit rounded-3xl border border-gray-200 bg-white p-6 shadow-sm">
-                            <h2 className="text-xl font-bold">Ваш заказ</h2>
+                            <h2 className="text-xl font-bold">{t.yourOrder}</h2>
 
                             <div className="mt-5 space-y-3">
                                 {items.map((item) => (
@@ -213,16 +215,16 @@ export default function CheckoutPage() {
                                         </div>
 
                                         <p className="font-bold text-[#460003]">
-                                            {(item.price * item.quantity).toLocaleString("ru-RU")} сум
+                                            {(item.price * item.quantity).toLocaleString("ru-RU")} {t.currency}
                                         </p>
                                     </div>
                                 ))}
                             </div>
 
                             <div className="mt-5 flex justify-between text-lg font-bold">
-                                <span>Итого:</span>
+                                <span>{t.totalLabel}</span>
                                 <span className="text-[#460003]">
-                                    {total.toLocaleString("ru-RU")} сум
+                                    {total.toLocaleString("ru-RU")} {t.currency}
                                 </span>
                             </div>
 
@@ -231,7 +233,7 @@ export default function CheckoutPage() {
                                 disabled={loading}
                                 className="mt-6 w-full rounded-xl bg-[#460003] px-5 py-3 text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
                             >
-                                {loading ? "Оформление..." : "Оформить заказ"}
+                                {loading ? t.placingOrder : t.checkoutOrder}
                             </button>
                         </aside>
                     </form>

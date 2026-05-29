@@ -4,13 +4,8 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { menuSections } from "@/data/menu";
 import Header from "@/components/Header";
-
-type MenuItem = {
-    id: number;
-    name: string;
-    price: number | string;
-};
-
+import type { MenuItem } from "@/data/menu";
+import { useLanguage } from "@/hooks/useLanguage";
 type PreorderItem = {
     id: number;
     name: string;
@@ -27,8 +22,10 @@ export default function PreorderPage() {
     const router = useRouter();
     const [items, setItems] = useState<PreorderItem[]>([]);
     const [toast, setToast] = useState("");
-
-
+    const { lang, t } = useLanguage();
+    
+    
+ 
 
     useEffect(() => {
         const timer = setTimeout(() => {
@@ -68,13 +65,13 @@ export default function PreorderPage() {
                 ...prev,
                 {
                     id: item.id,
-                    name: item.name,
+                    name: item.name[lang],
                     price,
                     quantity: 1,
                 },
             ];
         });
-        setToast(`${item.name} добавлен`);
+        setToast(`${item.name[lang]} ${t.itemAdded}`);
 
         setTimeout(() => {
             setToast("");
@@ -90,6 +87,13 @@ export default function PreorderPage() {
                 .filter((item) => item.quantity > 0)
         );
     };
+    const increaseItem = (id: number) => {
+  setItems((prev) =>
+    prev.map((item) =>
+      item.id === id ? { ...item, quantity: item.quantity + 1 } : item
+    )
+  );
+};
 
     const total = items.reduce(
         (sum, item) => sum + item.price * item.quantity,
@@ -115,12 +119,12 @@ export default function PreorderPage() {
 
             <section className="max-w-6xl mx-auto px-6 pt-32 pb-16">
                 <p className="text-sm text-[#460003] font-semibold mb-2">
-                    ПРЕДЗАКАЗ
+                    {t.preorder}
                 </p>
 
                 <h1 className="text-4xl md:text-5xl font-bold leading-tight">
-                    Выберите блюда <br />
-                    <span className="text-[#460003]">к вашему столу</span>
+                    {t.preorderPageTitle} <br />
+                    <span className="text-[#460003]">{t.preorderPageAccent}</span>
                 </h1>
 
                 <div className="mt-10 grid gap-8 lg:grid-cols-[1fr_360px]">
@@ -128,7 +132,7 @@ export default function PreorderPage() {
                         {menuSections.map((section) => (
                             <div key={section.id}>
                                 <h2 className="mb-5 text-2xl font-bold text-[#460003]">
-                                    {section.title}
+                                    {section.title[lang]}
                                 </h2>
 
                                 <div className="grid gap-4 md:grid-cols-2">
@@ -137,16 +141,16 @@ export default function PreorderPage() {
                                             key={item.id}
                                             className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm"
                                         >
-                                            <h3 className="font-bold">{item.name}</h3>
+                                            <h3 className="font-bold">{item.name[lang]}</h3>
 
                                             <p className="mt-1 text-sm text-gray-500">
-                                                {item.desc}
+                                                {item.desc[lang]}
                                             </p>
 
                                             <div className="mt-4 flex items-center justify-between">
                                                 <p className="font-bold text-[#460003]">
                                                     {getPriceNumber(item.price).toLocaleString("ru-RU")}{" "}
-                                                    сум
+                                                    {t.currency}
                                                 </p>
 
                                                 <button
@@ -154,7 +158,7 @@ export default function PreorderPage() {
                                                     onClick={() => addItem(item)}
                                                     className="rounded-lg bg-[#460003] px-4 py-2 text-sm text-white hover:opacity-90"
                                                 >
-                                                    Добавить
+                                                    {t.addToCart}
                                                 </button>
                                             </div>
                                         </div>
@@ -165,11 +169,11 @@ export default function PreorderPage() {
                     </div>
 
                     <aside className="h-fit rounded-3xl border border-gray-200 bg-[#faf7f7] p-5">
-                        <h2 className="text-xl font-bold">Ваш предзаказ</h2>
+                        <h2 className="text-xl font-bold">{t.preorderTitle}</h2>
 
                         {items.length === 0 ? (
                             <p className="mt-4 text-sm text-gray-500">
-                                Пока ничего не добавлено.
+                                {t.preorderEmpty}
                             </p>
                         ) : (
                             <div className="mt-4 space-y-3">
@@ -182,7 +186,7 @@ export default function PreorderPage() {
 
                                             <p className="font-semibold text-[#460003]">
                                                 {(item.price * item.quantity).toLocaleString("ru-RU")}{" "}
-                                                сум
+                                                {t.currency}
                                             </p>
                                         </div>
 
@@ -199,7 +203,7 @@ export default function PreorderPage() {
 
                                             <button
                                                 type="button"
-                                                onClick={() => addItem(item)}
+                                                onClick={() => increaseItem(item.id)}
                                                 className="h-8 w-8 rounded-full border border-gray-300 hover:border-[#460003] hover:text-[#460003]"
                                             >
                                                 +
@@ -209,7 +213,7 @@ export default function PreorderPage() {
                                 ))}
 
                                 <p className="pt-3 text-lg font-bold text-[#460003]">
-                                    Итого: {total.toLocaleString("ru-RU")} сум
+                                    {t.totalLabel} {total.toLocaleString("ru-RU")} {t.currency}
                                 </p>
                             </div>
                         )}
@@ -219,7 +223,7 @@ export default function PreorderPage() {
                             onClick={savePreorder}
                             className="mt-6 w-full rounded-xl bg-[#460003] px-5 py-3 text-white hover:opacity-90"
                         >
-                            Вернуться к бронированию
+                            {t.backToReservation}
                         </button>
 
                         {items.length > 0 && (
@@ -228,7 +232,7 @@ export default function PreorderPage() {
                                 onClick={clearPreorder}
                                 className="mt-3 w-full rounded-xl border border-[#460003] px-5 py-3 text-[#460003] hover:bg-[#460003] hover:text-white"
                             >
-                                Очистить предзаказ
+                                {t.clearPreorder}
                             </button>
                         )}
                     </aside>

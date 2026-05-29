@@ -1,31 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { Lang, translations } from '@/data/translations';
+import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { Lang } from "@/data/translations";
+import { useLanguage } from "@/hooks/useLanguage";
 
 export default function Header() {
-  const [lang, setLang] = useState<Lang>("ru");
+  const { lang, t, setLang } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-
- useEffect(() => {
-  const timer = setTimeout(() => {
-    const savedLang = localStorage.getItem("lang") as Lang | null;
-
-    if (savedLang) {
-      setLang(savedLang);
-    }
-  }, 0);
-
-  return () => clearTimeout(timer);
-}, []);
+  const pathname = usePathname();
 
   const changeLang = (value: Lang) => {
     setLang(value);
     localStorage.setItem("lang", value);
+    window.dispatchEvent(new Event("languageChanged"));
   };
 
-  const t = translations[lang];
+  const navLinks = [
+    { href: "/", label: t.home },
+    { href: "/menu", label: t.menu },
+    { href: "/reservation", label: t.reservation },
+    { href: "/cart", label: t.cart },
+  ];
+
+  const isActive = (href: string) => {
+    if (href === "/") return pathname === "/";
+    return pathname.startsWith(href);
+  };
+
+  const linkClass = (href: string) =>
+    isActive(href)
+      ? "rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#460003]"
+      : "rounded-full px-4 py-2 text-sm font-semibold text-white/80 transition hover:bg-white/10 hover:text-white";
+
+  const langButtonClass = (value: Lang) =>
+    lang === value
+      ? "rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#460003]"
+      : "px-3 py-1 text-xs text-white/70 transition hover:text-white";
 
   return (
     <header className="fixed left-0 top-0 z-50 w-full px-4 py-5">
@@ -34,28 +46,22 @@ export default function Header() {
           {t.logo}
         </Link>
 
-        <div className="hidden items-center gap-8 md:flex">
-          <Link href="/">{t.home}</Link>
-          <Link href="/menu">{t.menu}</Link>
-          <Link href="/reservation">{t.reservation}</Link>
-          <Link href="/cart">{t.cart}</Link>
+        <div className="hidden items-center gap-2 md:flex">
+          {navLinks.map((link) => (
+            <Link key={link.href} href={link.href} className={linkClass(link.href)}>
+              {link.label}
+            </Link>
+          ))}
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
-          <span className="text-sm text-white/90">
-            {t.phone}
-          </span>
+          <span className="text-sm text-white/90">{t.phone}</span>
 
           <div className="flex items-center rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur">
-
             <button
               type="button"
               onClick={() => changeLang("ru")}
-              className={
-                lang === "ru"
-                  ? "rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#460003]"
-                  : "px-3 py-1 text-xs text-white/70 transition hover:text-white"
-              }
+              className={langButtonClass("ru")}
             >
               RU
             </button>
@@ -63,11 +69,7 @@ export default function Header() {
             <button
               type="button"
               onClick={() => changeLang("en")}
-              className={
-                lang === "en"
-                  ? "rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#460003]"
-                  : "px-3 py-1 text-xs text-white/70 transition hover:text-white"
-              }
+              className={langButtonClass("en")}
             >
               EN
             </button>
@@ -75,15 +77,10 @@ export default function Header() {
             <button
               type="button"
               onClick={() => changeLang("uz")}
-              className={
-                lang === "uz"
-                  ? "rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#460003]"
-                  : "px-3 py-1 text-xs text-white/70 transition hover:text-white"
-              }
+              className={langButtonClass("uz")}
             >
               UZ
             </button>
-
           </div>
         </div>
 
@@ -98,27 +95,37 @@ export default function Header() {
 
       {isOpen && (
         <div className="mx-auto mt-3 max-w-6xl rounded-3xl bg-white p-5 text-[#460003] shadow md:hidden">
-          <div className="flex flex-col gap-4 font-semibold">
-            <Link onClick={() => setIsOpen(false)} href="/">
-              {t.home}
-            </Link>
-
-            <Link onClick={() => setIsOpen(false)} href="/menu">
-              {t.menu}
-            </Link>
-
-            <Link onClick={() => setIsOpen(false)} href="/reservation">
-              {t.reservation}
-            </Link>
-
-            <Link onClick={() => setIsOpen(false)} href="/cart">
-              {t.cart}
-            </Link>
+          <div className="flex flex-col gap-3 font-semibold">
+            {navLinks.map((link) => (
+              <Link
+                key={link.href}
+                onClick={() => setIsOpen(false)}
+                href={link.href}
+                className={
+                  isActive(link.href)
+                    ? "rounded-xl bg-[#460003] px-4 py-3 text-white"
+                    : "rounded-xl px-4 py-3 hover:bg-[#460003]/10"
+                }
+              >
+                {link.label}
+              </Link>
+            ))}
 
             <div className="mt-3 flex gap-2">
-              <button onClick={() => changeLang("ru")}>RU</button>
-              <button onClick={() => changeLang("en")}>EN</button>
-              <button onClick={() => changeLang("uz")}>UZ</button>
+              {(["ru", "en", "uz"] as Lang[]).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => changeLang(value)}
+                  className={
+                    lang === value
+                      ? "rounded-full bg-[#460003] px-4 py-2 text-sm text-white"
+                      : "rounded-full border border-[#460003]/20 px-4 py-2 text-sm"
+                  }
+                >
+                  {value.toUpperCase()}
+                </button>
+              ))}
             </div>
           </div>
         </div>

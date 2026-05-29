@@ -79,13 +79,10 @@ export default function AdminPage() {
     <main className="min-h-screen bg-[#f8f8f8] text-gray-900">
         <Header/>
       <section className="mx-auto max-w-6xl px-6 pt-32 pb-16">
-        <p className="mb-2 text-sm font-semibold text-[#460003]">
-          ADMIN PANEL
-        </p>
 
         <h1 className="text-4xl font-bold leading-tight md:text-5xl">
-          Панель <br />
-          <span className="text-[#460003]">администратора</span>
+          ADMIN <br />
+          <span className="text-[#460003]">PANEL</span>
         </h1>
 
         <div className="mt-10 flex gap-4 border-b border-gray-200">
@@ -98,7 +95,7 @@ export default function AdminPage() {
                 : "px-6 py-4 font-bold text-gray-500"
             }
           >
-            Бронирования ({reservations.length})
+            Reservations ({reservations.length})
           </button>
 
           <button
@@ -110,14 +107,14 @@ export default function AdminPage() {
                 : "px-6 py-4 font-bold text-gray-500"
             }
           >
-            Заказы ({orders.length})
+            Orders ({orders.length})
           </button>
         </div>
 
         {activeTab === "reservations" && (
           <div className="mt-8 space-y-5">
             {reservations.length === 0 ? (
-              <p className="text-gray-500">Пока бронирований нет.</p>
+              <p className="text-gray-500">There are no reservations yet.</p>
             ) : (
               reservations.map((item) => {
                 const total =
@@ -138,27 +135,27 @@ export default function AdminPage() {
                         </h2>
 
                         <p className="mt-3 text-sm text-gray-600">
-                          Телефон: {item.phone}
+                          Phone: {item.phone}
                         </p>
                         <p className="text-sm text-gray-600">
-                          Дата: {item.date}
+                          Date: {item.date}
                         </p>
                         <p className="text-sm text-gray-600">
-                          Время: {item.time}
+                          Time: {item.time}
                         </p>
                         <p className="text-sm text-gray-600">
-                          Гостей: {item.guests}
+                          Guests: {item.guests}
                         </p>
 
                         {item.comment && (
                           <p className="mt-3 text-sm text-gray-600">
-                            Комментарий: {item.comment}
+                            Comment: {item.comment}
                           </p>
                         )}
                       </div>
 
                       <div>
-                        <h3 className="font-bold">Предзаказ</h3>
+                        <h3 className="font-bold">Pre order</h3>
 
                         {item.preorder && item.preorder.length > 0 ? (
                           <div className="mt-3 space-y-2">
@@ -175,18 +172,18 @@ export default function AdminPage() {
                                   {(
                                     food.price * food.quantity
                                   ).toLocaleString("ru-RU")}{" "}
-                                  сум
+                                  Uzs
                                 </span>
                               </div>
                             ))}
 
                             <p className="pt-2 font-bold text-[#460003]">
-                              Итого: {total.toLocaleString("ru-RU")} сум
+                              Total: {total.toLocaleString("ru-RU")} uzs
                             </p>
                           </div>
                         ) : (
                           <p className="mt-3 text-sm text-gray-500">
-                            Без предзаказа
+                            No pre-order required
                           </p>
                         )}
                       </div>
@@ -198,7 +195,7 @@ export default function AdminPage() {
                         onClick={() => deleteReservation(item.id)}
                         className="rounded-xl border border-[#460003] px-5 py-2 text-sm font-semibold text-[#460003] transition hover:bg-[#460003] hover:text-white"
                       >
-                        Удалить
+                        Delete
                       </button>
                     </div>
                   </div>
@@ -211,7 +208,7 @@ export default function AdminPage() {
         {activeTab === "orders" && (
           <div className="mt-8 space-y-5">
             {orders.length === 0 ? (
-              <p className="text-gray-500">Пока заказов нет.</p>
+              <p className="text-gray-500">No pre-order required.</p>
             ) : (
               orders.map((order) => (
                 <div
@@ -225,26 +222,26 @@ export default function AdminPage() {
                       </h2>
 
                       <p className="mt-3 text-sm text-gray-600">
-                        Телефон: {order.customer.phone}
+                        Phone: {order.customer.phone}
                       </p>
 
                       <p className="text-sm text-gray-600">
-                        Адрес: {order.customer.address}
+                        Address: {order.customer.address}
                       </p>
 
                       <p className="text-sm text-gray-600">
-                        Статус: {order.status}
+                        Status: {order.status}
                       </p>
 
                       {order.customer.comment && (
                         <p className="mt-3 text-sm text-gray-600">
-                          Комментарий: {order.customer.comment}
+                          Comment: {order.customer.comment}
                         </p>
                       )}
                     </div>
 
                     <div>
-                      <h3 className="font-bold">Состав заказа</h3>
+                      <h3 className="font-bold">Order contents</h3>
 
                       <div className="mt-3 space-y-2">
                         {order.items.map((food) => (
@@ -260,13 +257,13 @@ export default function AdminPage() {
                               {(food.price * food.quantity).toLocaleString(
                                 "ru-RU"
                               )}{" "}
-                              сум
+                              Uzs
                             </span>
                           </div>
                         ))}
 
                         <p className="pt-2 font-bold text-[#460003]">
-                          Итого: {order.total.toLocaleString("ru-RU")} сум
+                          Total: {order.total.toLocaleString("ru-RU")} сум
                         </p>
                       </div>
                     </div>
@@ -278,7 +275,7 @@ export default function AdminPage() {
                       onClick={() => deleteOrder(order.id)}
                       className="rounded-xl border border-[#460003] px-5 py-2 text-sm font-semibold text-[#460003] transition hover:bg-[#460003] hover:text-white"
                     >
-                      Удалить
+                      Delete
                     </button>
                   </div>
                 </div>
