@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Header from "@/components/Header";
 import { useLanguage } from "@/hooks/useLanguage";
+import Toast from "@/components/toast";
+
 const timeSlots = [
   "10:00", "10:30",
   "11:00", "11:30",
@@ -28,7 +30,6 @@ type PreorderItem = {
 };
 
 export default function ReservationPage() {
-  const { t } = useLanguage();
   const emptyForm = {
     fullName: "",
     phone: "",
@@ -38,10 +39,22 @@ export default function ReservationPage() {
     comment: "",
   };
 
+  const [phoneError, setPhoneError] = useState("");
   const [preorder, setPreorder] = useState<PreorderItem[]>([]);
   const [form, setForm] = useState(emptyForm);
   const [loading, setLoading] = useState(false);
+  const { t } = useLanguage();
+  const [toast, setToast] = useState("");
+  const [toastType, setToastType] = useState<"success" | "error">("success");
 
+  const showToast = (message: string, type: "success" | "error" = "success") => {
+    setToast(message);
+    setToastType(type);
+
+    setTimeout(() => {
+      setToast("");
+    }, 2500);
+  };
   useEffect(() => {
     const timer = setTimeout(() => {
       const savedPreorder = localStorage.getItem("preorder");
@@ -68,49 +81,32 @@ export default function ReservationPage() {
 
     return () => clearTimeout(timer);
   }, []);
-  
+
   const updateForm = (newForm: typeof emptyForm) => {
     setForm(newForm);
     localStorage.setItem("reservationForm", JSON.stringify(newForm));
   };
+
   const handlePhoneChange = (value: string) => {
-    let digits = value.replace(/\D/g, "");
+    const digits = value.replace(/\D/g, "").slice(0, 9);
 
-    if (!digits.startsWith("998")) {
-      digits = "998" + digits;
-    }
+    setForm({ ...form, phone: digits });
 
-    digits = digits.slice(0, 12);
-
-    let formatted = "+998";
-
-    if (digits.length > 3) {
-      formatted += " " + digits.slice(3, 5);
+    if (digits.length === 9) {
+      setPhoneError("");
     }
-    if (digits.length > 5) {
-      formatted += " " + digits.slice(5, 8);
-    }
-    if (digits.length > 8) {
-      formatted += " " + digits.slice(8, 10);
-    }
-    if (digits.length > 10) {
-      formatted += " " + digits.slice(10, 12);
-    }
-
-    updateForm({ ...form, phone: formatted });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (!form.time) {
-      alert("Выберите время бронирования");
+      showToast(t.selectReservationTime, "error");
       return;
     }
-    const isValidPhone = form.phone.replace(/\D/g, "").length === 12;
 
-    if (!isValidPhone) {
-      alert("Введите корректный номер телефона");
+    if (form.phone.length !== 9) {
+      setPhoneError("Введите корректный номер телефона");
       return;
     }
     setLoading(true);
@@ -123,6 +119,7 @@ export default function ReservationPage() {
         },
         body: JSON.stringify({
           ...form,
+          phone: `+998 ${form.phone.slice(0, 2)} ${form.phone.slice(2, 5)} ${form.phone.slice(5, 7)} ${form.phone.slice(7, 9)}`,
           preorder,
           createdAt: new Date().toISOString(),
         }),
@@ -134,13 +131,21 @@ export default function ReservationPage() {
       setPreorder([]);
       setForm(emptyForm);
 
-      alert("Бронирование отправлено ✅");
+      showToast(t.reservationSuccess, "success");
     } catch {
-      alert("Ошибка отправки бронирования");
+      showToast(t.reservationError, "error");
     } finally {
       setLoading(false);
     }
   };
+
+  const isFormValid =
+    form.fullName.trim().length > 1 &&
+    form.phone.length === 9 &&
+    form.date &&
+    form.time &&
+    Number(form.guests) > 0;
+
   return (
     <main className="bg-[#f8f8f8] text-gray-900">
       <Header />
@@ -185,14 +190,28 @@ export default function ReservationPage() {
               <label className="mb-2 block text-sm font-semibold">
                 {t.phoneNumberLabel}
               </label>
-              <input
-                type="tel"
-                value={form.phone}
-                onChange={(e) => handlePhoneChange(e.target.value)}
-                placeholder={t.phonePlaceholder}
-                className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
-              />
+
+              <div
+                className={`flex items-center rounded-xl border bg-white px-4 py-3 ${phoneError ? "border-red-500" : "border-gray-200 focus-within:border-[#460003]"
+                  }`}
+              >
+                <span className="mr-2 text-gray-500">+998</span>
+
+                <input
+                  required
+                  type="tel"
+                  value={form.phone}
+                  onChange={(e) => handlePhoneChange(e.target.value)}
+                  placeholder="90 000 00 00"
+                  className="w-full bg-transparent outline-none"
+                />
+              </div>
+
+              {phoneError && (
+                <p className="mt-2 text-sm text-red-500">{phoneError}</p>
+              )}
             </div>
+
 
             <div>
               <label className="mb-2 block text-sm font-semibold">
@@ -336,13 +355,14 @@ export default function ReservationPage() {
 
           <button
             type="submit"
-            disabled={!form.time || loading}
+            disabled={!isFormValid || loading}
             className="mt-6 rounded-xl bg-[#460003] px-8 py-3 text-white shadow transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-40"
           >
             {loading ? t.sending : t.submitReservation}
           </button>
         </form>
       </section>
+      <Toast message={toast} type={toastType} />
     </main>
   );
 }

@@ -5,11 +5,19 @@ import { useState } from "react";
 import { usePathname } from "next/navigation";
 import { Lang } from "@/data/translations";
 import { useLanguage } from "@/hooks/useLanguage";
+import { useCartStore } from "@/store/cartStore";
 
 export default function Header() {
   const { lang, t, setLang } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
+
+  const items = useCartStore((state) => state.items);
+
+  const itemsCount = items.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
 
   const changeLang = (value: Lang) => {
     setLang(value);
@@ -48,8 +56,18 @@ export default function Header() {
 
         <div className="hidden items-center gap-2 md:flex">
           {navLinks.map((link) => (
-            <Link key={link.href} href={link.href} className={linkClass(link.href)}>
+            <Link
+              key={link.href}
+              href={link.href}
+              className={`${linkClass(link.href)} relative`}
+            >
               {link.label}
+
+              {link.href === "/cart" && itemsCount > 0 && (
+                <span className="absolute -right-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full bg-white text-[10px] font-bold text-[#460003] shadow">
+                  {itemsCount}
+                </span>
+              )}
             </Link>
           ))}
         </div>
@@ -58,29 +76,16 @@ export default function Header() {
           <span className="text-sm text-white/90">{t.phone}</span>
 
           <div className="flex items-center rounded-full border border-white/20 bg-white/10 p-1 backdrop-blur">
-            <button
-              type="button"
-              onClick={() => changeLang("ru")}
-              className={langButtonClass("ru")}
-            >
-              RU
-            </button>
-
-            <button
-              type="button"
-              onClick={() => changeLang("en")}
-              className={langButtonClass("en")}
-            >
-              EN
-            </button>
-
-            <button
-              type="button"
-              onClick={() => changeLang("uz")}
-              className={langButtonClass("uz")}
-            >
-              UZ
-            </button>
+            {(["ru", "en", "uz"] as Lang[]).map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => changeLang(value)}
+                className={langButtonClass(value)}
+              >
+                {value.toUpperCase()}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -107,7 +112,21 @@ export default function Header() {
                     : "rounded-xl px-4 py-3 hover:bg-[#460003]/10"
                 }
               >
-                {link.label}
+                <div className="flex items-center justify-between">
+                  <span>{link.label}</span>
+
+                  {link.href === "/cart" && itemsCount > 0 && (
+                    <span
+                      className={
+                        isActive(link.href)
+                          ? "rounded-full bg-white px-2 py-1 text-xs font-bold text-[#460003]"
+                          : "rounded-full bg-[#460003] px-2 py-1 text-xs font-bold text-white"
+                      }
+                    >
+                      {itemsCount}
+                    </span>
+                  )}
+                </div>
               </Link>
             ))}
 

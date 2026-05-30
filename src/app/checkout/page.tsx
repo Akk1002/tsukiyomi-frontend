@@ -2,57 +2,56 @@
 
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
-import  Header from '@/components/Header';
-import {  useState } from "react";
+import Header from '@/components/Header';
+import { useState } from "react";
 import { useLanguage } from "@/hooks/useLanguage";
+import Toast from "@/components/toast";
 
 export default function CheckoutPage() {
-    const {  t } = useLanguage();
-    const { items, clearCart } = useCartStore();
-
-    const [loading, setLoading] = useState(false);
     const [form, setForm] = useState({
         fullName: "",
         phone: "",
         address: "",
         comment: "",
     });
+    const { t } = useLanguage();
+    const { items, clearCart } = useCartStore();
+    const [phoneError, setPhoneError] = useState("");
+    const [loading, setLoading] = useState(false);
+    const [toast, setToast] = useState("");
+const [toastType, setToastType] = useState<"success" | "error">("success");
+
+const showToast = (message: string, type: "success" | "error" = "success") => {
+  setToast(message);
+  setToastType(type);
+
+  setTimeout(() => {
+    setToast("");
+  }, 2500);
+};
 
     const total = items.reduce(
         (sum, item) => sum + item.price * item.quantity,
         0
     );
     const handlePhoneChange = (value: string) => {
-        let digits = value.replace(/\D/g, "");
+        const digits = value.replace(/\D/g, "").slice(0, 9);
 
-        if (!digits.startsWith("998")) {
-            digits = "998" + digits;
-        }
+        setForm({ ...form, phone: digits });
 
-        digits = digits.slice(0, 12);
-
-        let formatted = "+998";
-
-        if (digits.length > 3) {
-            formatted += " " + digits.slice(3, 5);
+        if (digits.length === 9) {
+            setPhoneError("");
         }
-        if (digits.length > 5) {
-            formatted += " " + digits.slice(5, 8);
-        }
-        if (digits.length > 8) {
-            formatted += " " + digits.slice(8, 10);
-        }
-        if (digits.length > 10) {
-            formatted += " " + digits.slice(10, 12);
-        }
-
-        setForm({ ...form, phone: formatted });
     };
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
 
+        if (form.phone.length !== 9) {
+            setPhoneError(t.phoneError);
+            return;
+        }
         if (items.length === 0) {
-            alert("Корзина пустая");
+           showToast(t.cartEmptyAlert, "error");
             return;
         }
 
@@ -67,7 +66,7 @@ export default function CheckoutPage() {
                 body: JSON.stringify({
                     customer: {
                         fullName: form.fullName,
-                        phone: form.phone,
+                        phone: `+998 ${form.phone.slice(0, 2)} ${form.phone.slice(2, 5)} ${form.phone.slice(5, 7)} ${form.phone.slice(7, 9)}`,
                         address: form.address,
                         comment: form.comment,
                     },
@@ -87,9 +86,9 @@ export default function CheckoutPage() {
                 comment: "",
             });
 
-            alert("Заказ на доставку оформлен ✅");
+            showToast(t.orderSuccess, "success");
         } catch {
-            alert("Ошибка при оформлении заказа");
+            showToast(t.orderError, "error");
         } finally {
             setLoading(false);
         }
@@ -97,7 +96,7 @@ export default function CheckoutPage() {
 
     return (
         <main className="bg-white text-gray-900">
-            <Header/>
+            <Header />
             <section className="mx-auto max-w-6xl px-6 pt-32 pb-16">
                 <p className="mb-2 text-sm font-semibold text-[#460003]">
                     {t.checkoutLabel}
@@ -116,7 +115,7 @@ export default function CheckoutPage() {
                             href="/menu"
                             className="mt-6 inline-block rounded-xl bg-[#460003] px-6 py-3 text-white"
                         >
-                            Перейти в меню
+                            {t.goToMenu}
                         </Link>
                     </div>
                 ) : (
@@ -150,19 +149,29 @@ export default function CheckoutPage() {
                                         {t.phoneLabel}
                                     </label>
 
-                                    <input
-                                        required
-                                        type="tel"
-                                        value={form.phone}
-                                        onFocus={() => {
-                                            if (!form.phone) {
-                                                setForm({ ...form, phone: "+998 " });
-                                            }
-                                        }}
-                                        onChange={(e) => handlePhoneChange(e.target.value)}
-                                        placeholder="+998 90 000 00 00"
-                                        className="w-full rounded-xl border border-gray-200 bg-white px-4 py-3 outline-none focus:border-[#460003]"
-                                    />
+                                    <div
+                                        className={`flex items-center rounded-xl border bg-white px-4 py-3 ${phoneError
+                                                ? "border-red-500"
+                                                : "border-gray-200 focus-within:border-[#460003]"
+                                            }`}
+                                    >
+                                        <span className="mr-2 text-gray-500">+998</span>
+
+                                        <input
+                                            required
+                                            type="tel"
+                                            value={form.phone}
+                                            onChange={(e) => handlePhoneChange(e.target.value)}
+                                            placeholder="90 000 00 00"
+                                            className="w-full bg-transparent outline-none"
+                                        />
+                                    </div>
+
+                                    {phoneError && (
+                                        <p className="mt-2 text-sm text-red-500">
+                                            {phoneError}
+                                        </p>
+                                    )}
                                 </div>
                             </div>
 
@@ -239,6 +248,7 @@ export default function CheckoutPage() {
                     </form>
                 )}
             </section>
+            <Toast message={toast} type={toastType} />
         </main>
     );
 }

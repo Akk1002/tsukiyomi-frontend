@@ -24,7 +24,7 @@
 Клонировать репозиторий:
 
 ```bash
-git clone https://github.com/Akk1002/tsukiyomi-frontend.git
+git clone https://github.com/it-park-university-capstone-projects/BS23-SE-Aleksandr-Kim.git
 cd tsukiyomi-frontend
 ```
 
